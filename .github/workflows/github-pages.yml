@@ -1,5 +1,10 @@
-# Public site for everyone — no Vercel login required.
-# One-time: GitHub repo → Settings → Pages → Build: GitHub Actions (save).
+# Publishes to the gh-pages branch on every push to main.
+#
+# ONE-TIME (required): GitHub repo → Settings → Pages
+#   Build: Deploy from a branch
+#   Branch: gh-pages  /  Folder: / (root)  → Save
+#
+# Open: https://011sharanyar-proj.github.io/webpage/
 
 name: Deploy GitHub Pages
 
@@ -9,25 +14,26 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
 
 concurrency:
-  group: pages
-  cancel-in-progress: false
+  group: gh-pages-deploy
+  cancel-in-progress: true
 
 jobs:
   deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+
+      - name: Build static folder (exclude CI/config from published site)
+        run: |
+          mkdir -p _site
+          rsync -a --exclude='.git' --exclude='.github' --exclude='deploy.ps1' --exclude='.gitignore' --exclude='_site' ./ _site/
+
+      - name: Push site to gh-pages branch
+        uses: JamesIves/github-pages-deploy-action@v4
         with:
-          path: .
-      - id: deployment
-        uses: actions/deploy-pages@v4
+          branch: gh-pages
+          folder: _site
+          clean: true
