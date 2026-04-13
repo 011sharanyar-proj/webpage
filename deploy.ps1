@@ -1,8 +1,10 @@
 # Run once after: gh auth login --web   and   vercel login
-# Usage: .\deploy.ps1 [-RepoName "foodie-express"]
+# Usage: .\deploy.ps1 [-RepoName "webpage"]
+# GitHub account: https://github.com/011sharanyar-proj
 
 param(
-    [string]$RepoName = "foodie-express"
+    [string]$RepoName = "webpage",
+    [string]$ExpectedGitHubUser = "011sharanyar-proj"
 )
 
 $ErrorActionPreference = "Stop"
@@ -33,6 +35,9 @@ if (-not $hasRemote) {
 }
 
 $user = gh api user --jq '.login'
+if ($user -ne $ExpectedGitHubUser) {
+    Write-Warning "GitHub CLI is logged in as '$user', not '$ExpectedGitHubUser'. Repo URL may differ."
+}
 Write-Host "`nGitHub repo: https://github.com/$user/$RepoName"
 
 vercel deploy --prod --yes
